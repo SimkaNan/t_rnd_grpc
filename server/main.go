@@ -1,0 +1,42 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	pb "t_rnd_grpc/proto"
+)
+
+type Person struct {
+	Id          int32
+	Name        string
+	Email       string
+	PhoneNumber string
+}
+
+var nextId int32 = 1
+var persons = make(map[int32]Person)
+
+type server struct {
+	pb.UnimplementedPersonServiceServer
+}
+
+func (s *server) Create(ctx context.Context, req *pb.CreatePersonRequest) (*pb.PersonProfileResponse, error) {
+	per := Person{
+		Name:        req.GetName(),
+		Email:       req.GetEmail(),
+		PhoneNumber: req.GetPhoneNumber(),
+	}
+	if per.Email == "" || per.Name == "" || per.PhoneNumber == "" {
+		return &pb.PersonProfileResponse{}, fmt.Errorf("empty fields")
+	}
+	per.Id = nextId
+	persons[nextId] = per
+	nextId++
+
+	return &pb.PersonProfileResponse{
+		Id:          per.Id,
+		Name:        per.Name,
+		Email:       per.Email,
+		PhoneNumber: per.PhoneNumber,
+	}, nil
+}
