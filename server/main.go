@@ -3,6 +3,9 @@ package main
 import (
 	"context"
 	"fmt"
+	"google.golang.org/grpc"
+	"log"
+	"net"
 	pb "t_rnd_grpc/proto"
 )
 
@@ -81,4 +84,20 @@ func (s *server) Delete(ctx context.Context, req *pb.SinglePersonRequest) (*pb.S
 	}
 	delete(persons, id)
 	return &pb.SuccessResponse{Response: "Done"}, nil
+}
+
+func main() {
+	lis, err := net.Listen("tcp", ":8080")
+	if err != nil {
+		log.Fatalf("Listen error: %w", err)
+	}
+
+	s := grpc.NewServer()
+	pb.RegisterPersonServiceServer(s, &server{})
+
+	log.Printf("server listening at %v", lis.Addr())
+
+	if err = s.Serve(lis); err != nil {
+		log.Fatalf("failed to server: %w", err)
+	}
 }
