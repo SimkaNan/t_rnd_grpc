@@ -40,3 +40,17 @@ func (s *server) Create(ctx context.Context, req *pb.CreatePersonRequest) (*pb.P
 		PhoneNumber: per.PhoneNumber,
 	}, nil
 }
+
+func (s *server) Read(ctx context.Context, req *pb.SinglePersonRequest) (*pb.PersonProfileResponse, error) {
+	id := req.GetId()
+	person := persons[id]
+	if person.Id == 0 {
+		return &pb.PersonProfileResponse{}, fmt.Errorf("person not found")
+	}
+	return &pb.PersonProfileResponse{
+		Id:          person.Id,
+		Name:        person.Name,
+		Email:       person.Email,
+		PhoneNumber: person.PhoneNumber,
+	}, nil
+}
