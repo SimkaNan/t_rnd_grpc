@@ -54,3 +54,21 @@ func (s *server) Read(ctx context.Context, req *pb.SinglePersonRequest) (*pb.Per
 		PhoneNumber: person.PhoneNumber,
 	}, nil
 }
+
+func (s *server) Update(ctx context.Context, req *pb.UpdatePersonRequest) (*pb.SuccessResponse, error) {
+	id := req.GetId()
+
+	person := persons[id]
+	if person.Id == 0 {
+		return &pb.SuccessResponse{Response: "person not found"}, fmt.Errorf("person not found")
+	}
+
+	person.Name = req.GetName()
+	person.Email = req.GetEmail()
+	person.PhoneNumber = req.GetPhoneNumber()
+	if person.Name == "" || person.Email == "" || person.PhoneNumber == "" {
+		return &pb.SuccessResponse{Response: "empty fields"}, fmt.Errorf("empty fields")
+	}
+	persons[id] = person
+	return &pb.SuccessResponse{Response: "Done"}, nil
+}
