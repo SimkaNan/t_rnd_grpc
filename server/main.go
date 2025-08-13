@@ -72,3 +72,13 @@ func (s *server) Update(ctx context.Context, req *pb.UpdatePersonRequest) (*pb.S
 	persons[id] = person
 	return &pb.SuccessResponse{Response: "Done"}, nil
 }
+
+func (s *server) Delete(ctx context.Context, req *pb.SinglePersonRequest) (*pb.SuccessResponse, error) {
+	id := req.GetId()
+	person := persons[id]
+	if person.Id == 0 {
+		return &pb.SuccessResponse{Response: "person not found"}, fmt.Errorf("person not found")
+	}
+	delete(persons, id)
+	return &pb.SuccessResponse{Response: "Done"}, nil
+}
